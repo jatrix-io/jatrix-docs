@@ -1,293 +1,260 @@
+import type { ReactNode } from "react";
+import useBrokenLinks from "@docusaurus/useBrokenLinks";
 import Layout from "@theme/Layout";
+import UserMatrix from "@site/src/components/UserMatrix";
 import styles from "./index.module.css";
 
-function CheckIcon() {
-  return (
-    <svg width="8" height="8" viewBox="0 0 10 10" fill="none">
-      <polyline points="2,5 4,8 8,2" stroke="#22c55e" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
+const SPEC_URL = "https://github.com/jatrix-io/jatrix-spec";
+const GITHUB_URL = "https://github.com/jatrix-io";
 
-function XIcon() {
-  return (
-    <svg width="8" height="8" viewBox="0 0 10 10" fill="none">
-      <line x1="2" y1="2" x2="8" y2="8" stroke="#f87171" strokeWidth="2" strokeLinecap="round" />
-      <line x1="8" y1="2" x2="2" y2="8" stroke="#f87171" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
+const DECISIONS: { id: string; title: string; status: "accepted" | "proposed" | "decision"; area: string }[] = [
+  { id: "ADR-0012", title: "Control-plane authorization", status: "accepted", area: "governance" },
+  { id: "ADR-0008", title: "Service-to-service authorization with a delegated subject", status: "accepted", area: "security" },
+  { id: "ADR-0007", title: "Asymmetric JWT signing and JWKS", status: "proposed", area: "identity" },
+  { id: "ADR-0004", title: "Billing and subscriptions with Wompi in Colombia", status: "proposed", area: "billing" },
+  { id: "ADR-0003", title: "Why v1 does not use row-level security", status: "decision", area: "data" },
+  { id: "ADR-0001", title: "One shared schema, isolated by org and tenant", status: "decision", area: "data" },
+];
 
-function PlanItem({ included, children }: { included: boolean; children: React.ReactNode }) {
-  return (
-    <li className={`${styles.planItem} ${!included ? styles.planItemDisabled : ""}`}>
-      <span className={included ? styles.piCheck : styles.piX}>
-        {included ? <CheckIcon /> : <XIcon />}
-      </span>
-      {children}
-    </li>
-  );
-}
+const FEATURES = [
+  { k: "identity", title: "One identity across products", body: "RS256-signed JWTs carry organization, tenant and product context. One login layer for every product you ship." },
+  { k: "tenant_id", title: "Isolation by default", body: "Every query filters by organization and tenant. Context comes from the token, never from the request body." },
+  { k: "product_id", title: "Roles scoped per product", body: "Admin in the CRM, read-only in the WMS. No inheritance, no global roles, no surprises." },
+  { k: "audit_log", title: "Audit in the same transaction", body: "Every state change writes its audit row in the same database transaction. Nothing drifts." },
+  { k: "entitlements", title: "Feature control per tenant", body: "Turn product capabilities on or off for each tenant without redeploying your app." },
+  { k: "/v1 → /v2", title: "Nothing breaks quietly", body: "A breaking change is a new API version. Your integration keeps working." },
+];
 
-export default function Home(): JSX.Element {
+const WAYS = [
+  { k: "read", title: "Learn from the decisions", body: "Each ADR explains the problem, the options, and why we chose one.", cta: "Read the ADRs ↗", href: `${SPEC_URL}/tree/main/decisions` },
+  { k: "ask", title: "Start a discussion", body: "Questions, ideas, or a better way to do it. We answer in public so it helps others too.", cta: "GitHub ↗", href: GITHUB_URL },
+  { k: "contribute", title: "Send your first change", body: "Pick an issue labeled good first issue and sign off your commits with git commit -s.", cta: "See issues ↗", href: GITHUB_URL },
+  { k: "sustain", title: "Sponsor the work", body: "Your support pays for maintainer time, CI, and security audits.", cta: "Sponsor ↗", href: "https://github.com/sponsors/procode-ind" },
+];
+
+const STEPS = [
+  { n: "01", title: "Model your organization", body: "Register your company, define products (CRM, WMS…), and their roles and permissions." },
+  { n: "02", title: "Onboard tenants and users", body: "Add each customer as a tenant, invite users, and assign roles per product. All over the API." },
+  { n: "03", title: "Consume the token", body: "Your app verifies the JWT and asks JATRIX who can do what. JATRIX keeps the record." },
+];
+
+export default function Home(): ReactNode {
+  useBrokenLinks().collectAnchor("community");
   return (
     <Layout
-      title="Jatrix — SaaS Governance Engine"
-      description="The control plane that gives your B2B SaaS multi-tenancy, RBAC, and audit trails — shipped in days, not months."
+      title="JATRIX — open-source governance for multi-tenant SaaS"
+      description="Identity, tenants, product-scoped roles and audit in one open-source service. Spec, decisions and code in the open."
     >
-      {/* ── Hero ─────────────────────────────────────────── */}
-      <div className={styles.heroBg}>
-        <div className={styles.hero}>
-          <div className={styles.heroContent}>
-            <div className={styles.heroEyebrow}>
-              <span className={styles.eyebrowDot} />
-              API v1 · Now available
+      <main className={styles.page}>
+        {/* ── hero ─────────────────────────────────────────── */}
+        <section className={styles.hero}>
+          <div className={`${styles.wrap} ${styles.heroGrid}`}>
+            <div className={styles.heroCopy}>
+              <span className={styles.label}>
+                <b>jatrix@github</b>:<i>~</i>$ # open-source governance for multi-tenant SaaS
+              </span>
+              <h1>
+                Who can do what, in every tenant, <span>decided in one place.</span>
+              </h1>
+              <p className={styles.lede}>
+                <strong>JATRIX</strong> handles identity, organizations, tenants, per-product roles and
+                entitlements in one service. Your product keeps its business logic. It is{" "}
+                <strong>open source</strong>: the specification, every decision and the code are public, so
+                you can read it, run it and make it better.
+              </p>
+              <div className={styles.row}>
+                <a className={`${styles.btn} ${styles.primary}`} href="/docs/intro">
+                  Get started
+                </a>
+                <a className={styles.btn} href={GITHUB_URL} target="_blank" rel="noopener">
+                  GitHub ↗
+                </a>
+                <a className={styles.btn} href={SPEC_URL} target="_blank" rel="noopener">
+                  Read the spec ↗
+                </a>
+              </div>
+              <p className={styles.note}>
+                <a className={styles.license} href={`${GITHUB_URL}/jatrix/blob/main/LICENSE`} target="_blank" rel="noopener">
+                  Apache-2.0
+                </a>{" "}
+                Go · PostgreSQL · OpenAPI v1 · built in the open by ProCode Ind
+              </p>
             </div>
-            <h1 className={styles.heroH1}>
-              Stop rebuilding auth<br />
-              for <span className={styles.heroAccent}>every product</span>
-            </h1>
-            <p className={styles.heroDesc}>
-              Jatrix is the governance control plane that gives your B2B SaaS
-              multi-tenancy, role-based access, and audit trails — shipped in
-              days, not months.
-            </p>
-            <div className={styles.heroActions}>
-              <a href="/docs/intro" className={styles.btnPrimary}>Get started free</a>
-              <a href="/docs/intro" className={styles.btnGhost}>Read the docs →</a>
-            </div>
-            <p className={styles.heroNote}>
-              Free sandbox · No credit card ·{" "}
-              <strong>Production from $24.99/mo per org</strong>
-            </p>
-          </div>
 
-          <div className={styles.heroVisual}>
-            <div className={styles.photoWrap}>
-              <div className={styles.photoBg} />
-              <div className={styles.photoOval}>
-                <img src="/img/dream.png" alt="Jatrix founder" className={styles.photoImg} />
-              </div>
-              <div className={styles.photoBadge}>
-                <span>🦉</span>
-                <span className={styles.photoBadgeText}>Built by the founder</span>
-              </div>
-            </div>
+            <UserMatrix />
           </div>
-        </div>
-      </div>
+        </section>
 
-      {/* ── Logos band ───────────────────────────────────── */}
-      <div className={styles.logosBandOuter}>
-        <div className={styles.logosBand}>
-          <span className={styles.logosLabel}>Powering governance in</span>
-          <span className={styles.logoChip}>
-            <span className={styles.chipDot} style={{ background: "#1e3a5f" }} />
-            L&apos;Atelier
-          </span>
-          <span className={styles.logoChip}>
-            <span className={styles.chipDot} style={{ background: "#22c55e" }} />
-            TaskLever
-          </span>
-          <span className={`${styles.logoChip} ${styles.logoChipFaded}`}>
-            + your product here
-          </span>
-        </div>
-      </div>
+        {/* ── decisions ────────────────────────────────────── */}
+        <section className={styles.block}>
+          <div className={styles.wrap}>
+            <div className={styles.secHead}>
+              <span className={styles.label}>
+                <i>~/decisions</i>$ ls -t
+              </span>
+              <div>
+                <h2>Written down before it is built.</h2>
+                <p>
+                  Every structural change starts as an Architecture Decision Record: the problem, the options,
+                  and why we chose one. Mistakes included.
+                </p>
+              </div>
+            </div>
+        <aside className={styles.notebook} aria-labelledby="nb-title">
+          <div className={styles.nbHead}>
+            <span className={styles.nbT} id="nb-title">~/jatrix/decisions</span>
+            <span className={styles.nbC}>ls -t</span>
+          </div>
+          <ul className={styles.nbList}>
+            {DECISIONS.map((d) => (
+              <li key={d.id}>
+                <span className={styles.nbId}>{d.id}</span>
+                <span className={styles.nbTitle}>{d.title}</span>
+                <span className={`${styles.nbSt} ${d.status === "accepted" ? styles.acc : d.status === "proposed" ? styles.pro : ""}`}>
+                  {d.status}
+                </span>
+                <span className={styles.nbArea}>
+                  <span>jatrix</span> · {d.area}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <a className={styles.nbFoot} href={`${SPEC_URL}/tree/main/decisions`} target="_blank" rel="noopener">
+            Every structural change starts as an ADR. Read them on GitHub ↗
+          </a>
+        </aside>
+          </div>
+        </section>
 
-      {/* ── Features ─────────────────────────────────────── */}
-      <div className={styles.featuresOuter}>
-        <div className={styles.features}>
-          <div className={styles.featHeader}>
-            <div className={styles.sectionEyebrow}>What you get</div>
-            <h2>Everything your SaaS<br />needs to govern access</h2>
-            <p>
-              No more copy-pasting auth boilerplate. Jatrix centralizes identity,
-              tenancy, and authorization so your team ships features — not
-              infrastructure.
-            </p>
-          </div>
-          <div className={styles.featGrid}>
-            <div className={styles.featCell}>
-              <div className={styles.featIconWrap} style={{ background: "#eff6ff" }}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563eb" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="12" cy="8" r="4" /><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
-                </svg>
+        {/* ── features ─────────────────────────────────────── */}
+        <section className={styles.block}>
+          <div className={styles.wrap}>
+            <div className={styles.secHead}>
+              <span className={styles.label}>
+                <i>~/features</i>$ ls
+              </span>
+              <div>
+                <h2>Everything your SaaS needs to govern access.</h2>
+                <p>Stop rebuilding auth for every product. One control plane, the same rules for all of them.</p>
               </div>
-              <div className={styles.featTag}>Identity</div>
-              <h3>Global Identity Management</h3>
-              <p>RS256-signed JWTs with full org, tenant, and product context. One auth layer across all your products.</p>
             </div>
-            <div className={styles.featCell}>
-              <div className={styles.featIconWrap} style={{ background: "#f0fdf4" }}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="3" y="3" width="8" height="8" rx="1.5" /><rect x="13" y="3" width="8" height="8" rx="1.5" />
-                  <rect x="3" y="13" width="8" height="8" rx="1.5" /><rect x="13" y="13" width="8" height="8" rx="1.5" />
-                </svg>
-              </div>
-              <div className={styles.featTag}>Multi-tenancy</div>
-              <h3>Hard Tenant Isolation</h3>
-              <p>Every query is scoped to <code>org + tenant</code>. Cross-tenant data leaks are structurally impossible, not just policy.</p>
-            </div>
-            <div className={styles.featCell}>
-              <div className={styles.featIconWrap} style={{ background: "#faf5ff" }}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" />
-                </svg>
-              </div>
-              <div className={styles.featTag}>Authorization</div>
-              <h3>Product-scoped RBAC</h3>
-              <p>Admin in CRM, read-only in WMS. Roles and permissions always scoped to product + tenant — never global, never ambiguous.</p>
-            </div>
-            <div className={styles.featCell}>
-              <div className={styles.featIconWrap} style={{ background: "#fff7ed" }}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c2410c" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
-                  <rect x="9" y="3" width="6" height="4" rx="1" /><path d="M9 12h6M9 16h4" />
-                </svg>
-              </div>
-              <div className={styles.featTag}>Compliance</div>
-              <h3>Synchronous Audit Trail</h3>
-              <p>Every mutation writes a log in the same database transaction. No async drift. Compliance-ready from day one.</p>
+            <div className={styles.cells}>
+              {FEATURES.map((f) => (
+                <div className={styles.cell} key={f.k}>
+                  <span className={styles.k}>{f.k}</span>
+                  <h3>{f.title}</h3>
+                  <p>{f.body}</p>
+                </div>
+              ))}
             </div>
           </div>
-        </div>
-      </div>
+        </section>
 
-      {/* ── Code split ───────────────────────────────────── */}
-      <section className={styles.codeSplit}>
-        <div className={styles.codeSplitInner}>
-          <div className={styles.codeContent}>
-            <div className={styles.codeEyebrow}>Simple by design</div>
-            <h2>Authorization<br />in one API call</h2>
-            <p>No scattered role checks. No bespoke middleware. Jatrix decides who can do what — your app just asks.</p>
-            <div className={styles.codeBullet}><div className={styles.codeBulletDot} /><span>Create a tenant in one POST</span></div>
-            <div className={styles.codeBullet}><div className={styles.codeBulletDot} /><span>Assign roles scoped to any product</span></div>
-            <div className={styles.codeBullet}><div className={styles.codeBulletDot} /><span>Check permissions with a single GET</span></div>
-          </div>
-          <div className={styles.codePanel}>
-            <div className={styles.codeTopbar}>
-              <div className={styles.codeDotR} /><div className={styles.codeDotY} /><div className={styles.codeDotG} />
-              <span className={styles.codeTab}>jatrix-example.sh</span>
+        {/* ── api ──────────────────────────────────────────── */}
+        <section className={styles.block}>
+          <div className={styles.wrap}>
+            <div className={styles.secHead}>
+              <span className={styles.label}>
+                <i>~/api</i>$ cat quickstart.sh
+              </span>
+              <div>
+                <h2>Plain REST. Versioned. Documented end to end.</h2>
+                <p>No SDK lock-in and no bespoke middleware. Your app calls the API and reads the token.</p>
+              </div>
             </div>
-            <div className={styles.codeBody}>
-              <div><span className={styles.cc}># Create a tenant</span></div>
-              <div><span className={styles.cm}>POST</span> <span className={styles.cp}>/v1/tenants</span></div>
-              <div><span className={styles.cn}>{"{ "}</span><span className={styles.ck}>"name"</span><span className={styles.cn}>: </span><span className={styles.cs}>"Acme Corp"</span><span className={styles.cn}>{" }"}</span></div>
-              <div>&nbsp;</div>
-              <div><span className={styles.cc}># Assign a role</span></div>
-              <div><span className={styles.cm}>POST</span> <span className={styles.cp}>/v1/users/:id/roles</span></div>
-              <div><span className={styles.cn}>{"{ "}</span><span className={styles.ck}>"role"</span><span className={styles.cn}>: </span><span className={styles.cs}>"admin"</span><span className={styles.cn}>, </span><span className={styles.ck}>"product_id"</span><span className={styles.cn}>: </span><span className={styles.cs}>"crm"</span><span className={styles.cn}>{" }"}</span></div>
-              <div>&nbsp;</div>
-              <div><span className={styles.cc}># Check permission</span></div>
-              <div><span className={styles.cm}>GET</span> <span className={styles.cp}>/v1/permissions/check?key=orders:create</span></div>
-              <div><span className={styles.cn}>{"→ { "}</span><span className={styles.ck}>"allowed"</span><span className={styles.cn}>: </span><span className={styles.cb}>true</span><span className={styles.cn}>{" }"}</span></div>
+            <div className={styles.split}>
+              <div className={styles.code}>
+                <div className={styles.codeHead}>
+                  <span>quickstart.sh</span>
+                  <span>/v1</span>
+                </div>
+                <pre>
+                  <span className={styles.cm}># 1 · create a tenant for a new customer</span>
+                  {"\n"}
+                  <span className={styles.kw}>POST</span> /v1/organizations/{"{orgId}"}/tenants
+                  {"\n"}
+                  {"{ "}
+                  <span className={styles.s}>"name"</span>: <span className={styles.s}>"Acme Corp"</span>, <span className={styles.s}>"slug"</span>: <span className={styles.s}>"acme"</span>, <span className={styles.s}>"status"</span>: <span className={styles.s}>"active"</span>
+                  {" }"}
+                  {"\n\n"}
+                  <span className={styles.cm}># 2 · give a user a role, scoped to tenant + product</span>
+                  {"\n"}
+                  <span className={styles.kw}>POST</span> /v1/organizations/{"{orgId}"}/role-assignments
+                  {"\n"}
+                  {"{ "}
+                  <span className={styles.s}>"tenant_id"</span>, <span className={styles.s}>"product_id"</span>, <span className={styles.s}>"user_id"</span>, <span className={styles.s}>"role_id"</span>
+                  {" }"}
+                  {"\n\n"}
+                  <span className={styles.cm}># 3 · who in this tenant can create orders?</span>
+                  {"\n"}
+                  <span className={styles.kw}>GET</span> /v1/organizations/{"{orgId}"}/tenants/{"{tenantId}"}/users/by-permission
+                  {"\n"}
+                  {"    "}?permission=orders:create&amp;product_id=…
+                </pre>
+              </div>
+              <ol className={styles.steps}>
+                {STEPS.map((s) => (
+                  <li key={s.n}>
+                    <span className={styles.k}>step {s.n}</span>
+                    <h3>{s.title}</h3>
+                    <p>{s.body}</p>
+                  </li>
+                ))}
+              </ol>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ── How it works ─────────────────────────────────── */}
-      <section className={styles.howSection}>
-        <div className={styles.howInner}>
-          <div className={styles.sectionEyebrow}>How it works</div>
-          <h2>Integrate in three steps</h2>
-          <p>Your team doesn&apos;t need to learn governance. They just call the API.</p>
-          <div className={styles.steps}>
+        {/* ── community ────────────────────────────────────── */}
+        <section className={styles.block} id="community">
+          <div className={styles.wrap}>
+            <div className={styles.secHead}>
+              <span className={styles.label}>
+                <i>~/community</i>$ cat CONTRIBUTING.md
+              </span>
+              <div>
+                <h2>There is room for you, whether you know a lot or are just starting.</h2>
+                <p>
+                  Conversations happen in public, in English or Spanish. The rules for taking part are written
+                  down and the same for everyone.
+                </p>
+              </div>
+            </div>
+            <div className={styles.ways}>
+              {WAYS.map((w) => (
+                <div className={styles.way} key={w.k}>
+                  <span className={styles.wayK}>{w.k}</span>
+                  <h3>{w.title}</h3>
+                  <p>{w.body}</p>
+                  <a href={w.href} {...(w.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})}>
+                    {w.cta}
+                  </a>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ── contact ──────────────────────────────────────── */}
+        <section className={styles.contact}>
+          <div className={`${styles.wrap} ${styles.contactIn}`}>
             <div>
-              <div className={styles.stepLine} />
-              <div className={styles.stepNum}>Step 01</div>
-              <div className={styles.stepTitle}>Create your org &amp; products</div>
-              <p className={styles.stepDesc}>Register your company, define your products (CRM, WMS…), and configure base roles and permissions.</p>
+              <span className={styles.label}>
+                <i>~/contact</i>$ mail
+              </span>
+              <h2>Questions before you integrate?</h2>
+              <p>Open a discussion on GitHub so the answer helps others too, or write to us directly.</p>
             </div>
             <div>
-              <div className={styles.stepLine} />
-              <div className={styles.stepNum}>Step 02</div>
-              <div className={styles.stepTitle}>Onboard tenants &amp; users</div>
-              <p className={styles.stepDesc}>Add clients as tenants, invite users, assign roles per product, and set entitlements — all via API.</p>
-            </div>
-            <div>
-              <div className={styles.stepLine} />
-              <div className={styles.stepNum}>Step 03</div>
-              <div className={styles.stepTitle}>Consume the JWT</div>
-              <p className={styles.stepDesc}>Jatrix issues tokens with full org, tenant, and product context. Your app verifies permissions with one call.</p>
+              <div className={styles.copyrow}>
+                <code>jespinel@procodeind.com</code>
+                <a href="mailto:jespinel@procodeind.com">Mail</a>
+              </div>
+              <p className={styles.smallNote}>Security reports: same address, with [SECURITY] in the subject.</p>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* ── Pricing ──────────────────────────────────────── */}
-      <div id="pricing" className={styles.pricingOuter}>
-        <div className={styles.pricingInner}>
-          <div className={styles.pricingHead}>
-            <div className={styles.sectionEyebrow}>Pricing</div>
-            <h2>Start free. Scale when ready.</h2>
-            <p>No hidden fees. No per-seat surprises. Pay when you go to production.</p>
-          </div>
-          <div className={styles.plans}>
-            {/* Sandbox */}
-            <div className={styles.planCard}>
-              <div className={styles.planTier}>Sandbox</div>
-              <div className={styles.planAmount}>$0</div>
-              <div className={styles.planTagline}>Free forever. Build and validate with no time limit.</div>
-              <ul className={styles.planItems}>
-                <PlanItem included>Up to 2 tenants per org</PlanItem>
-                <PlanItem included>Up to 5 users per tenant</PlanItem>
-                <PlanItem included>Identity &amp; JWT issuance</PlanItem>
-                <PlanItem included>Role &amp; permission management</PlanItem>
-                <PlanItem included>Product-scoped RBAC</PlanItem>
-                <PlanItem included>Organization API keys</PlanItem>
-                <PlanItem included>Audit trail</PlanItem>
-                <PlanItem included={false}>Biometric verification</PlanItem>
-                <PlanItem included={false}>Entitlement control</PlanItem>
-                <PlanItem included={false}>Priority support</PlanItem>
-              </ul>
-              <a href="/docs/intro" className={styles.planBtnLight}>Get started free</a>
-            </div>
-            {/* Production */}
-            <div className={`${styles.planCard} ${styles.planCardFeatured}`}>
-              <div className={styles.planPopular}>Most popular</div>
-              <div className={styles.planTier}>Production</div>
-              <div className={styles.planAmount}>$24.99 <small>/ mo per org</small></div>
-              <div className={styles.planTagline}>Unlimited multi-tenancy. One org, as many tenants as you need.</div>
-              <ul className={styles.planItems}>
-                <PlanItem included>Unlimited tenants per org</PlanItem>
-                <PlanItem included>Unlimited users per tenant</PlanItem>
-                <PlanItem included>Identity &amp; JWT issuance</PlanItem>
-                <PlanItem included>Role &amp; permission management</PlanItem>
-                <PlanItem included>Product-scoped RBAC</PlanItem>
-                <PlanItem included>Organization API keys</PlanItem>
-                <PlanItem included>Audit trail</PlanItem>
-                <PlanItem included>Biometric verification</PlanItem>
-                <PlanItem included>Entitlement control</PlanItem>
-                <PlanItem included>Priority support &amp; SLA</PlanItem>
-              </ul>
-              <a href="/docs/intro" className={styles.planBtnDark}>Start production</a>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* ── CTA Banner ───────────────────────────────────── */}
-      <section className={styles.ctaBanner}>
-        <h2>Ready to govern your SaaS?</h2>
-        <p>Free sandbox. No credit card. Ship governance in days, not months.</p>
-        <a href="/docs/intro" className={styles.btnWhite}>Start building today →</a>
-      </section>
-
-      {/* ── Footer ───────────────────────────────────────── */}
-      <footer className={styles.footer}>
-        <div className={styles.footerBrand}>
-          <img src="/img/logo.png" alt="Jatrix" className={styles.footerLogo} />
-          <span>© 2026 Jatrix · ProCode Ind</span>
-        </div>
-        <div className={styles.footerLinks}>
-          <a href="/docs/intro">Docs</a>
-          <a href="/docs/api">API Reference</a>
-          <a href="#">Privacy</a>
-          <a href="#">Terms</a>
-        </div>
-      </footer>
+        </section>
+      </main>
     </Layout>
   );
 }
