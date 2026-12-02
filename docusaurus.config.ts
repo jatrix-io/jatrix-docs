@@ -34,6 +34,7 @@ const config: Config = {
           sidebarPath: "./sidebars.ts",
           docItemComponent: "@theme/ApiItem",
           routeBasePath: "docs",
+          exclude: ["superpowers/**"],
         },
         blog: false,
         theme: {
@@ -44,6 +45,10 @@ const config: Config = {
   ],
 
   themeConfig: {
+    colorMode: {
+      defaultMode: "dark",
+      respectPrefersColorScheme: true,
+    },
     docs: {
       sidebar: {
         hideable: true,
@@ -52,8 +57,9 @@ const config: Config = {
     navbar: {
       title: "Jatrix",
       logo: {
-        alt: "Jatrix Logo",
-        src: "img/logo.png",
+        alt: "JATRIX",
+        src: "img/owl.svg",
+        srcDark: "img/owl-dark.svg",
       },
       items: [
         {
@@ -68,12 +74,23 @@ const config: Config = {
           to: "/docs/api",
         },
         {
-          label: "Pricing",
+          label: "Community",
           position: "left",
-          to: "/#pricing",
+          to: "/#community",
         },
         {
-          label: "Get started free",
+          label: "Spec",
+          position: "left",
+          href: "https://github.com/jatrix-io/jatrix-spec",
+        },
+        {
+          href: "https://github.com/jatrix-io",
+          position: "right",
+          className: "header-github-link",
+          "aria-label": "GitHub",
+        },
+        {
+          label: "Get started",
           position: "right",
           to: "/docs/intro",
           className: "navbar-cta-btn",
@@ -84,23 +101,30 @@ const config: Config = {
       style: "light",
       links: [
         {
-          title: "Documentation",
+          title: "~/docs",
           items: [
-            { label: "Getting Started", to: "/docs/intro" },
-            { label: "API Reference", to: "/docs/api" },
+            { label: "Getting started", to: "/docs/intro" },
+            { label: "API reference", to: "/docs/api" },
           ],
         },
         {
-          title: "ProCode Ind",
+          title: "~/open",
           items: [
-            {
-              label: "procodeind.com",
-              href: "https://procodeind.com",
-            },
+            { label: "Specification", href: "https://github.com/jatrix-io/jatrix-spec" },
+            { label: "Decisions (ADRs)", href: "https://github.com/jatrix-io/jatrix-spec/tree/main/decisions" },
+            { label: "GitHub", href: "https://github.com/jatrix-io" },
+          ],
+        },
+        {
+          title: "~/procodeind",
+          items: [
+            { label: "procodeind.com", href: "https://procodeind.com" },
+            { label: "Sponsor", href: "https://github.com/sponsors/procode-ind" },
+            { label: "CondorPay", href: "https://www.npmjs.com/package/@condorpay/sdk" },
           ],
         },
       ],
-      copyright: `Copyright © ${new Date().getFullYear()} ProCode Ind`,
+      copyright: `© ${new Date().getFullYear()} ProCode Ind LLC · Cartagena, Colombia`,
     },
     prism: {
       additionalLanguages: ["json", "bash", "go", "javascript"],
